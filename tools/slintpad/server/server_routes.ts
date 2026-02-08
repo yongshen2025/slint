@@ -78,23 +78,36 @@ export function registerWorkspaceRoutes(app: Express): void {
         }
     });
 
-    // T009: GET /api/workspace/file?path=<relativePath>
+    // T009: GET /api/workspace/file?path=<relativePath>&root=<optionalAbsoluteRoot>
+    // If `root` is provided, the file is resolved relative to that root (used for demo workspaces)
     app.get('/api/workspace/file', async (req: Request, res: Response) => {
         try {
             const relativePath = req.query.path as string;
+            const rootOverride = req.query.root as string | undefined;
 
             if (!relativePath) {
                 return res.status(400).json({ error: 'Missing path parameter' });
             }
 
-            if (!lastWorkspacePath) {
-                return res.status(400).json({ error: 'No workspace opened' });
+            let workspaceRoot: string | null = null;
+
+            if (rootOverride) {
+                // Accept absolute root overrides but validate (no traversal)
+                if (!path.isAbsolute(rootOverride) || rootOverride.includes('..')) {
+                    return res.status(400).json({ error: 'Invalid root parameter' });
+                }
+                workspaceRoot = rootOverride;
+            } else {
+                if (!lastWorkspacePath) {
+                    return res.status(400).json({ error: 'No workspace opened' });
+                }
+                workspaceRoot = lastWorkspacePath;
             }
 
-            const fullPath = path.join(lastWorkspacePath, relativePath);
+            const fullPath = path.join(workspaceRoot, relativePath);
 
-            // Security: ensure path is within workspace
-            if (!fullPath.startsWith(lastWorkspacePath)) {
+            // Security: ensure path is within workspaceRoot
+            if (!fullPath.startsWith(workspaceRoot)) {
                 return res.status(403).json({ error: 'Path outside workspace' });
             }
 
@@ -202,6 +215,65 @@ export function registerWorkspaceRoutes(app: Express): void {
             res.json({ path: lastWorkspacePath });
         } else {
             res.status(204).end();
+        }
+    });
+
+    // T043: GET /api/workspace/open-demo?location=<repo-relative-path-to-demo-file>
+    // Resolves the demo location relative to repository root and returns a workspace
+    // rooted at the demo's directory. This is ephemeral and DOES NOT update lastWorkspacePath.
+    app.get('/api/workspace/open-demo', async (req: Request, res: Response) => {
+        try {
+            const location = req.query.location as string;
+
+            if (!location) {
+                return res.status(400).json({ error: 'Missing location parameter' });
+            }
+
+            // Security: reject absolute paths or attempts to traverse up
+            if (path.isAbsolute(location) || location.includes('..')) {
+                return res.status(400).json({ error: 'Invalid location parameter' });
+            }
+
+            // Compute repository root (assume two levels up from tools/slintpad dir)
+            const repoRoot = path.resolve(process.cwd(), '..', '..');
+            const demoFilePath = path.join(repoRoot, location);
+            const demoDir = path.dirname(demoFilePath);
+
+            // Verify demo directory exists
+            try {
+                const stats = await fs.stat(demoDir);
+                if (!stats.isDirectory()) {
+                    return res.status(400).json({ error: 'Demo path is not a directory' });
+                }
+            } catch (error) {
+                return res.status(404).json({ error: 'Demo directory not found' });
+            }
+
+            // Read manifest if exists (optional)
+            let manifest = await readManifest(demoDir);
+
+            if (!manifest) {
+                manifest = {
+                    version: 1,
+                    workspaceId: `demo-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+                    name: `Demo: ${path.basename(demoDir)}`,
+                    rootPath: demoDir,
+                    expandedFolderPaths: [],
+                    lastModified: Date.now(),
+                } as WorkspaceManifest;
+            }
+
+            const fileTree = await buildFileTree(demoDir);
+
+            const response: OpenWorkspaceResponse = {
+                manifest,
+                fileTree,
+            };
+
+            res.json(response);
+        } catch (error) {
+            console.error('Error opening demo workspace:', error);
+            res.status(500).json({ error: 'Internal server error' });
         }
     });
 

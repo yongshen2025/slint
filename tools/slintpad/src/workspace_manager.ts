@@ -84,6 +84,35 @@ export class WorkspaceManager {
     }
 
     /**
+     * Open a demo workspace by location relative to the repository root
+     * Calls GET /api/workspace/open-demo?location=<location>
+     */
+    static async openDemoWorkspace(location: string): Promise<OpenWorkspaceResponse | null> {
+        try {
+            const response = await fetch(`${API_BASE}/api/workspace/open-demo?location=${encodeURIComponent(location)}`);
+
+            if (!response.ok) {
+                console.error(`Failed to open demo workspace: ${response.status} ${response.statusText}`);
+                return null;
+            }
+
+            const data = await response.json() as OpenWorkspaceResponse;
+
+            // Validate manifest
+            const errors = this.validateWorkspace(data.manifest);
+            if (errors.length > 0) {
+                console.error('Invalid demo workspace manifest:', errors);
+                return null;
+            }
+
+            return data;
+        } catch (error) {
+            console.error('Error opening demo workspace:', error);
+            return null;
+        }
+    }
+
+    /**
      * Validate workspace manifest
      * Returns array of validation errors (empty if valid)
      */
@@ -156,9 +185,14 @@ export class WorkspaceManager {
      * Load file content from server
      * Calls GET /api/workspace/file?path=<relativePath>
      */
-    static async loadFile(relativePath: string): Promise<string | null> {
+    static async loadFile(relativePath: string, rootOverride?: string): Promise<string | null> {
         try {
-            const response = await fetch(`${API_BASE}/api/workspace/file?path=${encodeURIComponent(relativePath)}`);
+            let url = `${API_BASE}/api/workspace/file?path=${encodeURIComponent(relativePath)}`;
+            if (rootOverride) {
+                url += `&root=${encodeURIComponent(rootOverride)}`;
+            }
+
+            const response = await fetch(url);
 
             if (!response.ok) {
                 console.error(`Failed to load file: ${response.status}`);

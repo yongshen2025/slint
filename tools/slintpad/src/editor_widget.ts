@@ -602,7 +602,7 @@ export class EditorWidget extends Widget {
         return true;
     }
 
-    public set_demo(location: string): Promise<monaco.Uri | null> {
+    public async set_demo(location: string): Promise<monaco.Uri | null> {
         if (location) {
             const default_tag = "XXXX_DEFAULT_TAG_XXXX";
             let tag = default_tag.startsWith("XXXX_DEFAULT_TAG_")
@@ -618,11 +618,62 @@ export class EditorWidget extends Widget {
                     tag = "v" + found[1];
                 }
             }
-            return this.project_from_url(
+
+            const resource = await this.project_from_url(
                 `https://raw.githubusercontent.com/slint-ui/slint/${tag}/${location}`,
             );
+
+            // Attempt to open the demo's workspace (ephemeral)
+            void this.open_demo_workspace(location);
+
+            return resource;
         }
         return Promise.resolve(this.open_hello_world());
+    }
+
+    /**
+     * Open a demo workspace (ephemeral) rooted at the directory containing the demo file
+     */
+    public async open_demo_workspace(location: string): Promise<void> {
+        try {
+            console.debug('[EditorWidget] open_demo_workspace()', location);
+            const response = await WorkspaceManager.openDemoWorkspace(location);
+            if (!response) {
+                console.error('Failed to open demo workspace for', location);
+                return;
+            }
+
+            const { manifest, fileTree } = response;
+
+            // Set current manifest (ephemeral)
+            this.#currentWorkspaceManifest = manifest;
+
+            // Populate tree widget
+            if (this.#workspaceTreeWidget) {
+                console.debug('[EditorWidget] populating workspaceTree with', fileTree.length, 'nodes');
+                this.#workspaceTreeWidget.loadTree(fileTree);
+                // Do not persist expanded state to disk for ephemeral demo workspace
+            } else {
+                console.warn('[EditorWidget] no workspaceTreeWidget attached');
+            }
+
+            // If manifest has a selected file, load it (relative to demo root)
+            if (manifest.selectedFilePath) {
+                const content = await WorkspaceManager.loadFile(manifest.selectedFilePath);
+                if (content) {
+                    const uri = internal_file_uri(`/${manifest.selectedFilePath}`);
+                    this.open_file_with_content(uri, content);
+
+                    if (this.#codeViewWidget) {
+                        this.#codeViewWidget.setContent('slint', uri);
+                    }
+                }
+            }
+
+            console.log('Demo workspace loaded:', manifest.name, `(${fileTree.length} items)`);
+        } catch (error) {
+            console.error('Error opening demo workspace:', error);
+        }
     }
 
     public get open_document_urls(): string[] {
@@ -729,7 +780,8 @@ export class EditorWidget extends Widget {
      */
     private async handleFileSelected(filePath: string, node: WorkspaceNode): Promise<void> {
         try {
-            const content = await WorkspaceManager.loadFile(filePath);
+            const root = this.#currentWorkspaceManifest?.rootPath;
+            const content = await WorkspaceManager.loadFile(filePath, root);
             if (!content) {
                 console.error('Failed to load file:', filePath);
                 // T030: Missing file placeholder

@@ -57,6 +57,16 @@ description: "Task list for Workspace support in SlintPad"
 - [ ] T021 [US1] Add end-to-end test ensuring that `?load_demo=` still takes precedence over workspace restoration (no regression)
 - [ ] T022 [US1] Add server-side handling for missing manifest: return 204/empty response; client must show empty workspace UI gracefully
 
+### User Story 4 - Demo-linked workspace (Priority: P2)
+
+**Goal**: When a demo is opened (via `?load_demo=` or demo menu), the demo's workspace should be set to the directory containing the default demo `.slint` file and the workspace structure should be displayed below the code view. The demo workspace is ephemeral and should not override saved last-workspace unless explicitly persisted by the user.
+
+- [ ] T043 [US4] Implement server endpoint `GET /api/workspace/open-demo?location=` that resolves demo `location` to an absolute path inside the repository (validate input), builds a file tree rooted at the demo directory, and returns `{ manifest, fileTree }` **without** updating `lastWorkspace` on the server (server-side)
+- [ ] T044 [US4] Add `WorkspaceManager.openDemoWorkspace(location)` client method that calls `/api/workspace/open-demo?location=` and validates the returned manifest (client-side)
+- [ ] T045 [US4] Update `EditorWidget.set_demo(location)` to call `open_demo_workspace(location)` after loading the demo content; add `editor.open_demo_workspace(location)` which populates the workspace tree and sets an ephemeral manifest in the editor (client-side)
+- [ ] T046 [US4] Add Playwright integration test verifying that `?load_demo=` loads the demo file into the code view and displays the workspace tree rooted at the demo directory (integration test)
+- [ ] T047 [US4] Update `specs/001-workspace-support/contracts/api.md` and `tools/slintpad/README.md` to document `/api/workspace/open-demo` and the demo-workspace behavior (docs)
+
 **Checkpoint**: US1 passes integration tests and does not break demo behavior.
 
 ---

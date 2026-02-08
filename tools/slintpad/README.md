@@ -90,6 +90,8 @@ pnpm dev:server
 
 The workspace manifest (`.slintpad-workspace.json`) is automatically created in your workspace root directory.
 
+**Demo Workspaces**: When you open a demo via `?load_demo=demos/xyz/ui/main.slint`, SlintPad will automatically show a demo workspace rooted at the demo's directory and populate the workspace tree below the code view. This demo workspace is ephemeral and will not replace your last saved workspace unless you explicitly save it (e.g., via a "Use as workspace" action to be implemented in Phase 6).
+
 ### Workspace Manifest Format
 
 ```json
@@ -153,3 +155,15 @@ Testing (when implemented):
 pnpm test          # Run Playwright tests
 pnpm test:ui       # Run tests in UI mode
 ```
+
+### Fast development startup
+
+`pnpm start` now starts the Vite dev server only (fast) and does not re-run the full wasm build every time. Use:
+
+```sh
+pnpm start         # Fast: start Vite (use this for quick UI dev)
+pnpm start:full    # Full: clean + build wasm LSP + start Vite (use when wasm code changed)
+pnpm run watch:wasm  # Watch and rebuild the wasm LSP when Rust sources change (requires chokidar-cli)
+```
+
+This avoids the ~40s wasm-pack/wasm-bindgen step on every `pnpm start` while keeping the full workflow available when needed.

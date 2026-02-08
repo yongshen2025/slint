@@ -71,6 +71,22 @@ As a user navigating a workspace, I want to expand/collapse folders and click fi
 
 ---
 
+### User Story 4 - Demo-linked workspace (Priority: P2)
+
+As a user who opens a demo, I want SlintPad to automatically set the demo's workspace to the path containing the demo's default `.slint` file and surface the workspace structure below the code view so I can inspect and navigate the demo's files while editing or running the demo.
+
+**Why this priority**: Showing a demo's workspace improves discoverability and allows users to explore supporting files (assets, subcomponents) without manually setting up the workspace.
+
+**Independent Test**: Open a demo via `?load_demo=demos/xyz/ui/main.slint` and verify that the workspace tree is populated with files from `demos/xyz/` (or the demo's directory) and that the demo's main file is opened in the top code view. The demo workspace should be treated as an ephemeral workspace (not persisted as the last workspace) unless the user explicitly saves or selects "Use as workspace".
+
+**Acceptance Scenarios**:
+
+1. **Given** the user opens a demo with `?load_demo=path/to/demo/ui/main.slint`, **When** the demo loads, **Then** the workspace tree is populated with files rooted at `path/to/demo/` and the demo's default `.slint` file is opened in the code view.
+2. **Given** the demo's workspace is shown, **When** the user clicks files in the tree, **Then** their contents appear in the top code view and the preview can be explicitly run by the user.
+3. **Given** the demo workspace is ephemeral, **When** the user closes SlintPad, **Then** the demo workspace is not saved as the last workspace (unless the user explicitly saves it via manifest persist action).
+
+---
+
 ### Edge Cases
 
 - Workspace manifest references files that no longer exist: display missing-file placeholder in tree and do not crash; allow user to remove the broken reference.

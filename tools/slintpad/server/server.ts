@@ -30,9 +30,28 @@ app.get('/health', (req, res) => {
     res.json({ status: 'ok', timestamp: Date.now() });
 });
 
+// Root: redirect to health for browser convenience
+app.get('/', (_req, res) => {
+    res.redirect('/health');
+});
+
 if (require.main === module) {
-    app.listen(PORT, () => {
+    const server = app.listen(PORT, () => {
         console.log(`SlintPad server listening on port ${PORT}`);
+    });
+
+    // Handle listen errors gracefully (e.g., EADDRINUSE)
+    server.on('error', (err: NodeJS.ErrnoException) => {
+        if (err && err.code === 'EADDRINUSE') {
+            console.error(
+                `Port ${PORT} is already in use. Another SlintPad server may be running.\n` +
+                `To debug: run 'lsof -iTCP:${PORT} -sTCP:LISTEN -P -n' to find the PID, then 'kill <pid>' if appropriate.`
+            );
+            process.exit(1);
+        } else {
+            console.error('Server error:', err);
+            process.exit(1);
+        }
     });
 }
 

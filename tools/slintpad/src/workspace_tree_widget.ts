@@ -44,6 +44,7 @@ export class WorkspaceTreeWidget extends Widget {
      * Phase 4 (T024)
      */
     loadTree(nodes: WorkspaceNode[]): void {
+        console.debug('[WorkspaceTreeWidget] loadTree()', nodes && nodes.length ? `${nodes.length} nodes` : '0 nodes');
         this._nodes = nodes;
         this.update();
     }
@@ -67,6 +68,8 @@ export class WorkspaceTreeWidget extends Widget {
      */
     protected onUpdateRequest(): void {
         if (!this._treeContainer) return;
+
+        console.debug('[WorkspaceTreeWidget] onUpdateRequest()', this._nodes.length, 'nodes');
 
         if (this._nodes.length === 0) {
             this._treeContainer.innerHTML = `

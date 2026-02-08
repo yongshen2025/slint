@@ -165,6 +165,27 @@ export class CodeViewWidget extends Widget {
 
 ---
 
+## New Endpoint: /api/workspace/open-demo
+
+**Purpose**: Open a demo's workspace rooted at the directory containing a demo `.slint` file located in the repository. This endpoint resolves `location` relative to the repository root and returns `{ manifest, fileTree }` for consumption by the UI. The demo workspace is ephemeral and the server will not set it as the last opened workspace.
+
+**Request**: GET /api/workspace/open-demo?location=<repo-relative-path-to-demo-file>
+- `location` (string): Repository relative path to a demo `.slint` file, e.g., `demos/printerdemo/ui/printerdemo.slint`.
+
+**Response**: 200 OK
+```json
+{
+  "manifest": { /* WorkspaceManifest */ },
+  "fileTree": [ /* WorkspaceNode[] */ ]
+}
+```
+
+**Errors**:
+- 400: Invalid or missing `location` parameter
+- 404: Demo directory not found
+- 500: Internal server error
+
+
 ## Modified Module: EditorWidget
 
 **Changes**: Remove auto-demo-load logic from `open_default_content()`.

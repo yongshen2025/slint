@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "workspaceId": "demo-1770555119517-phqqkve",
+  "name": "Demo: ui",
+  "rootPath": "/home/yong/dev/slint/demos/printerdemo/ui",
+  "expandedFolderPaths": [
+    "node-fonts"
+  ],
+  "lastModified": 1770555141114,
+  "selectedFilePath": "copy_page.slint"
+}
