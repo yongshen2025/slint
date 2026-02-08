@@ -8,6 +8,10 @@ import * as monaco from "monaco-editor";
 import { slint_language } from "./highlighting";
 import type { Lsp } from "./lsp";
 import * as github from "./github";
+import { WorkspaceManager } from "./workspace_manager";
+import { WorkspaceTreeWidget } from "./workspace_tree_widget";
+import { CodeViewWidget } from "./code_view_widget";
+import type { WorkspaceManifest, WorkspaceNode } from "./types";
 
 import { BoxLayout, TabPanel, Widget } from "@lumino/widgets";
 import type { Message as LuminoMessage } from "@lumino/messaging";
@@ -372,6 +376,11 @@ export class EditorWidget extends Widget {
     #url_mapper: UrlMapper | null = null;
     #extra_file_urls: { [key: string]: string } = {};
 
+    // Workspace state (Phase 5)
+    #currentWorkspaceManifest: WorkspaceManifest | null = null;
+    #workspaceTreeWidget: WorkspaceTreeWidget | null = null;
+    #codeViewWidget: CodeViewWidget | null = null;
+
     constructor(lsp: Lsp) {
         super({});
 
@@ -411,6 +420,7 @@ export class EditorWidget extends Widget {
         const load_url = params.get("load_url");
         const load_demo = params.get("load_demo");
 
+        // Priority 1: URL params (snippet, load_url, load_demo)
         if (code) {
             this.clear_editors();
             return Promise.resolve(
@@ -421,10 +431,26 @@ export class EditorWidget extends Widget {
             );
         }
         if (load_url) {
-            void this.project_from_url(load_url);
-        } else {
-            void this.set_demo(load_demo ?? "");
+            return void this.project_from_url(load_url);
         }
+        if (load_demo) {
+            return void this.set_demo(load_demo);
+        }
+
+        // Priority 2: Restore last workspace (T018)
+        try {
+            const lastWorkspacePath = await WorkspaceManager.getLastWorkspace();
+            if (lastWorkspacePath) {
+                console.log('Restoring last workspace:', lastWorkspacePath);
+                await this.open_workspace(lastWorkspacePath);
+                return;
+            }
+        } catch (error) {
+            console.error('Failed to restore last workspace:', error);
+        }
+
+        // Priority 3: Empty state (do nothing, no auto-demo)
+        console.log('No workspace to restore, showing empty state');
     }
 
     private clear_editors() {
@@ -674,6 +700,127 @@ export class EditorWidget extends Widget {
         this.open_file_with_content(internal_uri, doc);
 
         return [internal_uri, doc];
+    }
+
+    /**
+     * Set workspace widgets (Phase 5 T028-T029)
+     * Called from index.ts to connect widgets
+     */
+    setWorkspaceWidgets(treeWidget: WorkspaceTreeWidget, codeViewWidget: CodeViewWidget): void {
+        this.#workspaceTreeWidget = treeWidget;
+        this.#codeViewWidget = codeViewWidget;
+
+        // Wire up tree callbacks (Phase 5 T028-T029)
+        if (this.#workspaceTreeWidget) {
+            // T029: File selection
+            this.#workspaceTreeWidget.onFileSelected(async (filePath: string, node: WorkspaceNode) => {
+                await this.handleFileSelected(filePath, node);
+            });
+
+            // T028: Folder toggle (persist expanded state)
+            this.#workspaceTreeWidget.onFolderToggled(async (folderPath: string, expanded: boolean) => {
+                await this.handleFolderToggled(folderPath, expanded);
+            });
+        }
+    }
+
+    /**
+     * Handle file selection from tree (Phase 5 T029)
+     */
+    private async handleFileSelected(filePath: string, node: WorkspaceNode): Promise<void> {
+        try {
+            const content = await WorkspaceManager.loadFile(filePath);
+            if (!content) {
+                console.error('Failed to load file:', filePath);
+                // T030: Missing file placeholder
+                if (this.#codeViewWidget) {
+                    this.#codeViewWidget.clear();
+                }
+                return;
+            }
+
+            const uri = internal_file_uri(`/${filePath}`);
+            this.open_file_with_content(uri, content);
+
+            // Update code view widget
+            if (this.#codeViewWidget) {
+                this.#codeViewWidget.setContent(node.contentType || 'slint', uri);
+            }
+
+            // Update manifest with selected file (T029)
+            if (this.#currentWorkspaceManifest) {
+                this.#currentWorkspaceManifest.selectedFilePath = filePath;
+                await WorkspaceManager.saveWorkspace(this.#currentWorkspaceManifest);
+            }
+        } catch (error) {
+            console.error('Error handling file selection:', error);
+        }
+    }
+
+    /**
+     * Handle folder expand/collapse (Phase 5 T028)
+     */
+    private async handleFolderToggled(folderPath: string, expanded: boolean): Promise<void> {
+        if (!this.#currentWorkspaceManifest) return;
+
+        try {
+            const paths = this.#workspaceTreeWidget?.getExpandedPaths() || [];
+            this.#currentWorkspaceManifest.expandedFolderPaths = paths;
+            await WorkspaceManager.saveWorkspace(this.#currentWorkspaceManifest);
+        } catch (error) {
+            console.error('Error saving expanded folder state:', error);
+        }
+    }
+
+    /**
+     * Open workspace from filesystem path (T019)
+     * Follows same pattern as set_demo(): clears editors, loads workspace, updates UI
+     */
+    public async open_workspace(workspacePath: string): Promise<void> {
+        try {
+            // Load workspace via server API
+            const response = await WorkspaceManager.loadWorkspace(workspacePath);
+            if (!response) {
+                console.error('Failed to load workspace:', workspacePath);
+                return;
+            }
+
+            const { manifest, fileTree } = response;
+
+            // Store current manifest (Phase 5)
+            this.#currentWorkspaceManifest = manifest;
+
+            // Clear current editors
+            this.clear_editors();
+
+            // Phase 4/5: Populate workspace tree widget with fileTree
+            if (this.#workspaceTreeWidget) {
+                this.#workspaceTreeWidget.loadTree(fileTree);
+
+                // Restore expanded folders (Phase 5 T028)
+                if (manifest.expandedFolderPaths && manifest.expandedFolderPaths.length > 0) {
+                    this.#workspaceTreeWidget.setExpandedPaths(manifest.expandedFolderPaths);
+                }
+            }
+
+            // Load selected file if it exists
+            if (manifest.selectedFilePath) {
+                const content = await WorkspaceManager.loadFile(manifest.selectedFilePath);
+                if (content) {
+                    const uri = internal_file_uri(`/${manifest.selectedFilePath}`);
+                    this.open_file_with_content(uri, content);
+
+                    // Update code view widget
+                    if (this.#codeViewWidget) {
+                        this.#codeViewWidget.setContent('slint', uri);
+                    }
+                }
+            }
+
+            console.log('Workspace loaded:', manifest.name, `(${fileTree.length} items)`);
+        } catch (error) {
+            console.error('Error opening workspace:', error);
+        }
     }
 
     public async copy_permalink_to_clipboard() {

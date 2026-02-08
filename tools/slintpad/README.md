@@ -61,3 +61,95 @@ The `preview.html` page contains only the preview and the code must be given via
     Example: The to use the `@material` library:
 
      -   https://slint.dev/editor/?lib=material=https://raw.githubusercontent.com/slint-ui/material-components/refs/heads/master/material.slint
+
+## Workspace Feature (Phase 1-5 Implementation)
+
+SlintPad now supports workspace management for local development. The workspace feature allows you to:
+- Open a local folder as a workspace
+- Browse files in a tree view
+- Restore your last workspace on startup
+- Persist UI state (expanded folders, selected files)
+
+### Running the Local Server
+
+The workspace feature requires a local server to access filesystem:
+
+```sh
+# Start the server (development mode)
+pnpm dev:server
+
+# The server runs on http://localhost:3001 by default
+# Configure via PORT environment variable if needed
+```
+
+### Using Workspaces
+
+1. **Start the server**: Run `pnpm dev:server` in one terminal
+2. **Start SlintPad**: Run `pnpm start` in another terminal
+3. **Open a workspace**: Currently done programmatically via API (UI integration in Phase 6)
+
+The workspace manifest (`.slintpad-workspace.json`) is automatically created in your workspace root directory.
+
+### Workspace Manifest Format
+
+```json
+{
+  "version": 1,
+  "workspaceId": "ws-1234567890-abc123",
+  "name": "My Project",
+  "rootPath": "/absolute/path/to/workspace",
+  "selectedFilePath": "ui/main.slint",
+  "expandedFolderPaths": ["ui", "ui/components"],
+  "lastModified": 1234567890000
+}
+```
+
+### Implementation Status
+
+**Completed (Phases 1-5)**:
+- ✅ Server API endpoints (GET/POST workspace files, manifest operations)
+- ✅ Client WorkspaceManager (API wrapper with validation)
+- ✅ WorkspaceTreeWidget (file tree with expand/collapse)
+- ✅ CodeViewWidget (file content display)
+- ✅ Workspace restoration on startup
+- ✅ 25% code column layout with vertical split
+- ✅ File selection and manifest persistence
+- ✅ Expanded folder state persistence
+
+**Pending (Phase 6+)**:
+- Menu items for "Open Workspace"
+- Wrapper communication API (postMessage for iframe parent)
+- Integration tests (Playwright)
+- Screenshot regression tests
+
+### Architecture
+
+- **Server**: Express HTTP server in `server/` directory
+- **Client**: TypeScript modules in `src/` directory
+  - `workspace_manager.ts`: API client and validation
+  - `workspace_tree_widget.ts`: Lumino tree widget
+  - `code_view_widget.ts`: Generic content display
+  - `editor_widget.ts`: Extended with workspace support
+  - `types.ts`: TypeScript interfaces for workspace data
+
+- **Storage**: Workspace manifest stored as `.slintpad-workspace.json` in workspace root
+- **Layout**: Main window split 75% preview / 25% code column, code column split 60% editor / 40% (code view + tree)
+
+### Development
+
+Type checking:
+```sh
+pnpm type-check
+```
+
+Linting:
+```sh
+pnpm lint
+pnpm lint:fix
+```
+
+Testing (when implemented):
+```sh
+pnpm test          # Run Playwright tests
+pnpm test:ui       # Run tests in UI mode
+```

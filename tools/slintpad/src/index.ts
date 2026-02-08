@@ -6,6 +6,8 @@
 import { EditorWidget, initialize as initializeEditor } from "./editor_widget";
 import { LspWaiter, type Lsp } from "./lsp";
 import { PreviewWidget } from "./preview_widget";
+import { WorkspaceTreeWidget } from "./workspace_tree_widget";
+import { CodeViewWidget } from "./code_view_widget";
 
 import {
     export_to_gist,
@@ -49,10 +51,34 @@ function setup(lsp: Lsp) {
         },
     );
 
+    // Phase 4 (T025): Create workspace widgets
+    const workspaceTree = new WorkspaceTreeWidget();
+    const codeView = new CodeViewWidget();
+
+    // Phase 5 (T028-T029): Wire up workspace widgets to editor
+    editor.setWorkspaceWidgets(workspaceTree, codeView);
+
+    // Phase 4 (T025): Create code column with vertical split
+    // Upper: EditorWidget (main code area)
+    // Lower: Vertical split of CodeView info + WorkspaceTree
+    const lowerSplit = new SplitPanel({ orientation: 'vertical' });
+    lowerSplit.id = 'lower-split';
+    lowerSplit.addWidget(codeView);
+    lowerSplit.addWidget(workspaceTree);
+    lowerSplit.setRelativeSizes([30, 70]); // CodeView smaller, tree larger
+
+    const codeColumn = new SplitPanel({ orientation: 'vertical' });
+    codeColumn.id = 'code-column';
+    codeColumn.addWidget(editor);
+    codeColumn.addWidget(lowerSplit);
+    codeColumn.setRelativeSizes([60, 40]); // Editor 60%, lower split 40%
+
+    // Phase 4 (T025): Main layout - 75% preview, 25% code column
     const main = new SplitPanel({ orientation: "horizontal" });
     main.id = "main";
     main.addWidget(preview);
-    main.addWidget(editor);
+    main.addWidget(codeColumn);
+    main.setRelativeSizes([75, 25]); // 75% preview, 25% code
 
     window.onresize = () => {
         main.update();

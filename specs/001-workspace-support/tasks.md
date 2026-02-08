@@ -14,13 +14,13 @@ description: "Task list for Workspace support in SlintPad"
 
 **Purpose**: Initialize repository-level changes and create skeletons for the server & client artifacts. These tasks can run in parallel where noted.
 
-- [ ] T001 [P] Create server skeleton in `tools/slintpad/server/` with an Express (or minimal) HTTP server and basic routing (`tools/slintpad/server/server.ts`) (server-side)
-- [ ] T002 [P] Add `pnpm` dev script for running the local server in `tools/slintpad/package.json` (e.g., `dev:server`) and document usage in `tools/slintpad/README.md`
-- [ ] T003 [P] Add TypeScript types file `tools/slintpad/src/types.ts` (extend existing types) and include `WorkspaceManifest`, `WorkspaceNode`, `ContentType` interfaces
-- [ ] T004 [P] Add client-side `tools/slintpad/src/workspace_manager.ts` (client wrapper calling server API per `contracts/api.md`) with stubbed methods (`loadWorkspace`, `saveWorkspace`, `clearWorkspace`, `openWorkspace`)
-- [ ] T005 [P] Create empty widget skeleton files: `tools/slintpad/src/workspace_tree_widget.ts` and `tools/slintpad/src/code_view_widget.ts` (Lumino Widget subclasses)
-- [ ] T006 [P] Create server-side tests skeleton `tools/slintpad/tests/server.test.ts` and client-side unit test skeleton `tools/slintpad/tests/workspace-manager.test.ts`
-- [ ] T007 Initialize `tools/slintpad/src/server_routes.ts` to declare API endpoints (for `GET /api/workspace/open`, `GET /api/workspace/file`, `POST /api/workspace/file`, `GET /api/workspace/list`, `PUT /api/workspace/manifest`, `GET /api/workspace/last`)
+- [X] T001 [P] Create server skeleton in `tools/slintpad/server/` with an Express (or minimal) HTTP server and basic routing (`tools/slintpad/server/server.ts`) (server-side)
+- [X] T002 [P] Add `pnpm` dev script for running the local server in `tools/slintpad/package.json` (e.g., `dev:server`) and document usage in `tools/slintpad/README.md`
+- [X] T003 [P] Add TypeScript types file `tools/slintpad/src/types.ts` (extend existing types) and include `WorkspaceManifest`, `WorkspaceNode`, `ContentType` interfaces
+- [X] T004 [P] Add client-side `tools/slintpad/src/workspace_manager.ts` (client wrapper calling server API per `contracts/api.md`) with stubbed methods (`loadWorkspace`, `saveWorkspace`, `clearWorkspace`, `openWorkspace`)
+- [X] T005 [P] Create empty widget skeleton files: `tools/slintpad/src/workspace_tree_widget.ts` and `tools/slintpad/src/code_view_widget.ts` (Lumino Widget subclasses)
+- [X] T006 [P] Create server-side tests skeleton `tools/slintpad/tests/server.test.ts` and client-side unit test skeleton `tools/slintpad/tests/workspace-manager.test.ts`
+- [X] T007 Initialize `tools/slintpad/src/server_routes.ts` to declare API endpoints (for `GET /api/workspace/open`, `GET /api/workspace/file`, `POST /api/workspace/file`, `GET /api/workspace/list`, `PUT /api/workspace/manifest`, `GET /api/workspace/last`)
 
 **Checkpoint**: Server and client skeletons exist; project scripts updated and tests stubbed.
 
@@ -30,13 +30,13 @@ description: "Task list for Workspace support in SlintPad"
 
 **Purpose**: Implement server API and client persistence logic. This phase MUST complete before user stories begin.
 
-- [ ] T008 [P] Implement server endpoint `GET /api/workspace/open?path=` that reads `<path>/.slintpad-workspace.json` (if present), scans filesystem under `<path>` to build a minimal file tree, and returns `{ manifest, fileTree }` (server-side) (file: `tools/slintpad/server/server.ts` and `tools/slintpad/server/fs_utils.ts`)
-- [ ] T009 [P] Implement server endpoint `GET /api/workspace/file?path=` to read files relative to workspace root and return file content (server-side) (`tools/slintpad/server/server.ts`)
-- [ ] T010 [P] Implement server endpoint `POST /api/workspace/file?path=` to write file content to disk (server-side) and return success or error
-- [ ] T011 [P] Implement `GET /api/workspace/list?path=` to list directory contents (server-side)
-- [ ] T012 [P] Implement `PUT /api/workspace/manifest` to write/update `.slintpad-workspace.json` manifest in workspace root (server-side)
-- [ ] T013 [P] Implement `GET /api/workspace/last` to return last opened workspace path (server-side) and update server's last-opened tracking when a workspace is opened
-- [ ] T014 Implement client-side `tools/slintpad/src/workspace_manager.ts` methods to call the server APIs (loadWorkspace, saveWorkspace, openWorkspace, clearWorkspace) and include runtime validation per `contracts/api.md` (client-side)
+- [X] T008 [P] Implement server endpoint `GET /api/workspace/open?path=` that reads `<path>/.slintpad-workspace.json` (if present), scans filesystem under `<path>` to build a minimal file tree, and returns `{ manifest, fileTree }` (server-side) (file: `tools/slintpad/server/server.ts` and `tools/slintpad/server/fs_utils.ts`)
+- [X] T009 [P] Implement server endpoint `GET /api/workspace/file?path=` to read files relative to workspace root and return file content (server-side) (`tools/slintpad/server/server.ts`)
+- [X] T010 [P] Implement server endpoint `POST /api/workspace/file?path=` to write file content to disk (server-side) and return success or error
+- [X] T011 [P] Implement `GET /api/workspace/list?path=` to list directory contents (server-side)
+- [X] T012 [P] Implement `PUT /api/workspace/manifest` to write/update `.slintpad-workspace.json` manifest in workspace root (server-side)
+- [X] T013 [P] Implement `GET /api/workspace/last` to return last opened workspace path (server-side) and update server's last-opened tracking when a workspace is opened
+- [X] T014 Implement client-side `tools/slintpad/src/workspace_manager.ts` methods to call the server APIs (loadWorkspace, saveWorkspace, openWorkspace, clearWorkspace) and include runtime validation per `contracts/api.md` (client-side)
 - [ ] T015 [P] Add server-side unit tests for all the endpoints (`tools/slintpad/tests/server.test.ts`) and run them locally in CI job; ensure proper error handling for missing files / permissions
 - [ ] T016 [P] Add unit tests for `WorkspaceManager` (client-side) validating request/response handling and validation logic (`tools/slintpad/tests/workspace-manager.test.ts`)
 - [ ] T017 Add a document in `specs/001-workspace-support/` describing the server API contract and example responses (`specs/001-workspace-support/contracts/api.md` already exists, update if needed)
@@ -51,8 +51,8 @@ description: "Task list for Workspace support in SlintPad"
 
 **Independent Test**: Start SlintPad without URL params; server returns `GET /api/workspace/last` with a path → SlintPad loads workspace and the previously selected file appears in the code view; preview is NOT auto-run.
 
-- [ ] T018 [US1] Update `tools/slintpad/src/index.ts` / `tools/slintpad/src/editor_widget.ts` to check `GET /api/workspace/last` if no URL params are present and call `workspace_manager.openWorkspace(path)` to restore workspace
-- [ ] T019 [US1] Implement `workspace_manager.openWorkspace(path)` to call `GET /api/workspace/open` and populate the `WorkspaceTreeWidget` with `fileTree` and load selected file into `CodeViewWidget`
+- [X] T018 [US1] Update `tools/slintpad/src/index.ts` / `tools/slintpad/src/editor_widget.ts` to check `GET /api/workspace/last` if no URL params are present and call `workspace_manager.openWorkspace(path)` to restore workspace
+- [X] T019 [US1] Implement `workspace_manager.openWorkspace(path)` to call `GET /api/workspace/open` and populate the `WorkspaceTreeWidget` with `fileTree` and load selected file into `CodeViewWidget`
 - [ ] T020 [US1] Add integration Playwright tests in `tools/slintpad/tests/smoke-test.spec.ts` for "Restore workspace on startup" scenario (automated: start server, write a test manifest and files, launch UI with no params, assert workspace tree restored and file content loaded)
 - [ ] T021 [US1] Add end-to-end test ensuring that `?load_demo=` still takes precedence over workspace restoration (no regression)
 - [ ] T022 [US1] Add server-side handling for missing manifest: return 204/empty response; client must show empty workspace UI gracefully
@@ -67,10 +67,10 @@ description: "Task list for Workspace support in SlintPad"
 
 **Independent Test**: Open SlintPad and confirm the code column is ~25% width and split vertically; confirm upper area shows single selected file content.
 
-- [ ] T023 [US2] Implement `CodeViewWidget` (`tools/slintpad/src/code_view_widget.ts`) supporting at minimum `setContent('slint', monaco.Uri)` and `clear()` (Monaco integration)
-- [ ] T024 [US2] Implement `WorkspaceTreeWidget` (`tools/slintpad/src/workspace_tree_widget.ts`) rendering file/folder nodes, with click callbacks for file selection and folder expand/collapse
-- [ ] T025 [US2] Update `tools/slintpad/src/index.ts` to create a vertical `SplitPanel` for the code column and set `main.setRelativeSizes([75, 25])` and `codeSplit.setRelativeSizes([60, 40])` (upper/lower) as default
-- [ ] T026 [US2] Add CSS rules in `tools/slintpad/styles/` to style the tree and ensure layout is stable across window sizes (`tools/slintpad/styles/workspace.css`)
+- [X] T023 [US2] Implement `CodeViewWidget` (`tools/slintpad/src/code_view_widget.ts`) supporting at minimum `setContent('slint', monaco.Uri)` and `clear()` (Monaco integration)
+- [X] T024 [US2] Implement `WorkspaceTreeWidget` (`tools/slintpad/src/workspace_tree_widget.ts`) rendering file/folder nodes, with click callbacks for file selection and folder expand/collapse
+- [X] T025 [US2] Update `tools/slintpad/src/index.ts` to create a vertical `SplitPanel` for the code column and set `main.setRelativeSizes([75, 25])` and `codeSplit.setRelativeSizes([60, 40])` (upper/lower) as default
+- [X] T026 [US2] Add CSS rules in `tools/slintpad/styles/` to style the tree and ensure layout is stable across window sizes (`tools/slintpad/styles/workspace.css`)
 - [ ] T027 [US2] Add a Playwright screenshot test that asserts the layout (25% code column) and commit the reference image to `tools/slintpad/tests/screenshots/`
 
 **Checkpoint**: US2 layout confirmed by screenshots and visual tests.
@@ -83,9 +83,9 @@ description: "Task list for Workspace support in SlintPad"
 
 **Independent Test**: Expand nested folders, click files to load them into the code view, check that manifest is updated via `PUT /api/workspace/manifest` and server writes `.slintpad-workspace.json` correctly.
 
-- [ ] T028 [US3] Implement folder expand/collapse logic and track `expandedFolderPaths` in memory; emit `PUT /api/workspace/manifest` to persist UI state on change
-- [ ] T029 [US3] Hook file click events in `WorkspaceTreeWidget` to call `CodeViewWidget.setContent()` and set `selectedFilePath` in manifest via `PUT /api/workspace/manifest`
-- [ ] T030 [US3] Implement placeholder behavior for missing files (show "missing file" marker in tree and do not crash when clicked)
+- [X] T028 [US3] Implement folder expand/collapse logic and track `expandedFolderPaths` in memory; emit `PUT /api/workspace/manifest` to persist UI state on change
+- [X] T029 [US3] Hook file click events in `WorkspaceTreeWidget` to call `CodeViewWidget.setContent()` and set `selectedFilePath` in manifest via `PUT /api/workspace/manifest`
+- [X] T030 [US3] Implement placeholder behavior for missing files (show "missing file" marker in tree and do not crash when clicked)
 - [ ] T031 [US3] Add integration tests (Playwright) for tree interactions and manifest updates; add server tests to ensure manifest writing behaves correctly
 
 **Checkpoint**: US3 interactions work and manifest persists UI state.

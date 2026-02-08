@@ -5,3 +5,8 @@ pkg/
 .package-lock.json
 playwright-report/
 test-results/
+# Workspace feature
+.slintpad-workspace.json
+server/**/*.js
+server/**/*.js.map
+server/**/*.d.ts

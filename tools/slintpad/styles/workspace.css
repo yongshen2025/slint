@@ -1,0 +1,91 @@
+/* Copyright © SixtyFPS GmbH <info@slint.dev> */
+/* SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0 */
+
+/**
+ * Workspace feature styles (Phase 4 T026)
+ */
+
+/* Workspace tree widget */
+.workspace-tree-widget {
+    background: var(--vscode-editor-background, #1e1e1e);
+    color: var(--vscode-foreground, #ccc);
+    font-family: var(--vscode-font-family, 'Segoe UI', system-ui, sans-serif);
+    font-size: 13px;
+}
+
+.workspace-tree-container {
+    user-select: none;
+}
+
+.tree-node {
+    transition: background-color 0.15s ease;
+    border-radius: 3px;
+    margin: 1px 0;
+}
+
+.tree-node:hover {
+    background-color: var(--vscode-list-hoverBackground, rgba(255, 255, 255, 0.08));
+}
+
+.tree-file.selected {
+    background-color: var(--vscode-list-activeSelectionBackground, rgba(14, 99, 156, 0.8)) !important;
+    color: var(--vscode-list-activeSelectionForeground, #fff);
+}
+
+.tree-folder .folder-icon {
+    display: inline-block;
+    transition: transform 0.15s ease;
+}
+
+/* Code view widget */
+.code-view-widget {
+    background: var(--vscode-editor-background, #1e1e1e);
+    color: var(--vscode-foreground, #ccc);
+    min-height: 100px;
+}
+
+.code-view-container {
+    box-sizing: border-box;
+}
+
+/* Lumino split panel handle styling */
+.lm-SplitPanel-handle {
+    background: var(--vscode-panel-border, #454545);
+}
+
+.lm-SplitPanel-handle:hover {
+    background: var(--vscode-focusBorder, #007acc);
+}
+
+/* Code column layout */
+#code-column {
+    min-width: 200px;
+}
+
+#lower-split {
+    min-height: 100px;
+}
+
+/* Ensure proper sizing */
+.workspace-tree-widget .lm-Widget,
+.code-view-widget .lm-Widget {
+    box-sizing: border-box;
+}
+
+/* Scrollbar styling for tree */
+.workspace-tree-container::-webkit-scrollbar {
+    width: 10px;
+}
+
+.workspace-tree-container::-webkit-scrollbar-track {
+    background: var(--vscode-scrollbarSlider-background, rgba(121, 121, 121, 0.4));
+}
+
+.workspace-tree-container::-webkit-scrollbar-thumb {
+    background: var(--vscode-scrollbarSlider-hoverBackground, rgba(100, 100, 100, 0.7));
+    border-radius: 5px;
+}
+
+.workspace-tree-container::-webkit-scrollbar-thumb:hover {
+    background: var(--vscode-scrollbarSlider-activeBackground, rgba(191, 191, 191, 0.8));
+}
