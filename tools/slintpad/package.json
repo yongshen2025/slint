@@ -32,21 +32,21 @@
     "author": "",
     "devDependencies": {
         "@biomejs/biome": "catalog:",
+        "@codingame/monaco-vscode-api": "~8.0.4",
         "@codingame/monaco-vscode-configuration-service-override": "~8.0.4",
+        "@codingame/monaco-vscode-editor-api": "~8.0.4",
         "@codingame/monaco-vscode-files-service-override": "~8.0.4",
         "@codingame/monaco-vscode-keybindings-service-override": "~8.0.4",
         "@codingame/monaco-vscode-languages-service-override": "~8.0.4",
         "@codingame/monaco-vscode-model-service-override": "~8.0.4",
         "@codingame/monaco-vscode-storage-service-override": "~8.0.4",
-        "@codingame/monaco-vscode-api": "~8.0.4",
-        "@codingame/monaco-vscode-editor-api": "~8.0.4",
         "@lumino/default-theme": "2.1.12",
         "@lumino/widgets": "2.7.3",
         "@playwright/test": "catalog:",
-        "chokidar-cli": "^3.0.0",
         "@types/express": "^4.17.21",
         "@types/node": "catalog:",
         "@types/vscode": "1.92.0",
+        "chokidar-cli": "^3.0.0",
         "monaco-editor": "npm:@codingame/monaco-vscode-editor-api@8.0.4",
         "monaco-editor-wrapper": "~5.5.3",
         "monaco-languageclient": "~8.8.3",
@@ -64,6 +64,7 @@
     "dependencies": {
         "@types/cors": "^2.8.17",
         "cors": "^2.8.5",
+        "electron-store": "11.0.2",
         "express": "^4.21.2"
     }
 }
