@@ -115,6 +115,7 @@ description: "Task list for Workspace support in SlintPad"
 - [ ] T038 [P] **NEW**: Call `notifyParentWorkspaceChange()` when workspace is loaded/cleared/file selected; call `notifyParentFileChange()` when file content modified (integrate into WorkspaceManager and WorkspaceTreeWidget)
 - [ ] T039 [P] **NEW**: Add documentation in `tools/slintpad/README.md` for wrapper applications listening to `window.postMessage` events (`slintpad:workspace-changed`, `slintpad:file-changed`)
 - [X] T040 Add "Open Workspace" menu item in SlintPad menu that triggers `SlintPadCallbackFunction.OpenWorkspace` callback with workspace path from folder picker dialog
+- [X] T048 Support opening workspace via URL parameter `?workspace=/path/to/dir` or `?=/path/to/dir`
 - [ ] T041 Add integration test for workspace switching via menu (Playwright) ensuring workspace changes and parent is notified
 - [ ] T042 Document server packaging options (Electron, Tauri, standalone HTTP server) in `specs/001-workspace-support/quickstart.md` and deployment instructions
 - [ ] T034 [P] Add comprehensive unit tests and increase coverage for `workspace_manager` and server FS utilities
@@ -172,13 +173,13 @@ description: "Task list for Workspace support in SlintPad"
 
 ## Tasks Summary
 
-- **Total tasks**: 48 (updated)
+- **Total tasks**: 49 (updated)
 - **Phase 1 (Setup)**: 7 tasks
 - **Phase 2 (Foundational)**: 9 tasks
 - **Phase 3 (US1)**: 5 tasks
 - **Phase 4 (US2)**: 5 tasks
 - **Phase 5 (US3)**: 4 tasks
-- **Phase 6 (Polish)**: 11 tasks (includes wrapper communication T034-T042)
+- **Phase 6 (Polish)**: 12 tasks (includes wrapper communication T034-T042, URL params T048)
 - **Phase 7 (Optional)**: 3 tasks (text/image support)
 
 **MVP Scope (MVP)**: Complete Phase 1 + Phase 2 + Phase 3 (US1) + Phase 4 (US2) + Phase 6 (T034-T042 for wrapper communication and workspace switching). That delivers the primary user experience: workspace restore, layout change, and iframe parent notification without optional content type support.

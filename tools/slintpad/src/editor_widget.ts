@@ -425,8 +425,13 @@ export class EditorWidget extends Widget {
         }
         const load_url = params.get("load_url");
         const load_demo = params.get("load_demo");
+        const workspace_param = params.get("workspace") || (params.get("")?.startsWith("/") ? params.get("") : null);
 
-        // Priority 1: URL params (snippet, load_url, load_demo)
+        // Priority 1: URL params (snippet, load_url, load_demo, workspace)
+        if (workspace_param) {
+            console.log('Loading workspace from URL parameter:', workspace_param);
+            return void this.open_workspace(workspace_param);
+        }
         if (code) {
             this.clear_editors();
             return Promise.resolve(
