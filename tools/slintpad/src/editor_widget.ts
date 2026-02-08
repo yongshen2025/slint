@@ -318,6 +318,7 @@ class EditorPaneWidget extends Widget {
 
         this.#editor = monaco.editor.create(this.contentNode, {
             model: model_ref.object.textEditorModel,
+            theme: "vs-dark",
         });
 
         this.#editor.onDidFocusEditorText((_) => {

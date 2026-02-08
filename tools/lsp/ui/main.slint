@@ -62,6 +62,7 @@ export component PreviewUi inherits Window {
         WindowGlobal.window-height = self.height;
     }
 
+    /*
     if Api.show-preview-ui : MenuBar {
         Menu {
             title: @tr("File");
@@ -180,6 +181,7 @@ export component PreviewUi inherits Window {
             }
         }
     }
+    */
 
     ap := VerticalLayout {
         if !Api.show-preview-ui: no-ui-drawing-rect := Rectangle {
