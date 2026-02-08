@@ -21,7 +21,7 @@
         "start": "vite",
         "start:full": "pnpm clean && pnpm build:wasm_lsp && vite",
         "start:fast": "vite",
-        "watch:wasm": "chokidar \"tools/lsp/**/*.rs\" -c \"pnpm build:wasm_lsp\"",
+        "watch:wasm": "chokidar \"tools/lsp/**/*.{rs,slint}\" -c \"pnpm build:wasm_lsp\"",
         "preview": "vite preview --open --port=3000",
         "type-check": "tsc --noEmit",
         "slintpad:prepublish": "pnpm clean && pnpm build:wasm_lsp-release && pnpm build:wasm_interpreter-release",

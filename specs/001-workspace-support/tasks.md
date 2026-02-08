@@ -108,13 +108,13 @@ description: "Task list for Workspace support in SlintPad"
 
 - [ ] T032 [P] Update `tools/slintpad/README.md` with instructions for running the local server and workflow for workspace management
 - [ ] T033 [P] Add CI job steps to start the local server before running Playwright tests (update `.github/workflows/ci.yaml` or `tools/slintpad/playwright.config.ts` as needed)
-- [ ] T034 [P] **NEW**: Extend `SlintPadCallbackFunction` enum in `tools/lsp/preview/connector/wasm.rs` to add `OpenWorkspace` variant for workspace switching (reuses existing callback pattern)
-- [ ] T035 [P] **NEW**: Add `editor.open_workspace(workspacePath)` method in `tools/slintpad/src/editor_widget.ts` following same pattern as `set_demo()` (clears editors, loads workspace via server API, notifies parent)
-- [ ] T036 [P] **NEW**: Update callback handler in `tools/slintpad/src/index.ts` to handle `SlintPadCallbackFunction.OpenWorkspace` and call `editor.open_workspace(args)`
+- [X] T034 [P] **NEW**: Extend `SlintPadCallbackFunction` enum in `tools/lsp/preview/connector/wasm.rs` to add `OpenWorkspace` variant for workspace switching (reuses existing callback pattern)
+- [X] T035 [P] **NEW**: Add `editor.open_workspace(workspacePath)` method in `tools/slintpad/src/editor_widget.ts` following same pattern as `set_demo()` (clears editors, loads workspace via server API, notifies parent)
+- [X] T036 [P] **NEW**: Update callback handler in `tools/slintpad/src/index.ts` to handle `SlintPadCallbackFunction.OpenWorkspace` and call `editor.open_workspace(args)`
 - [ ] T037 [P] **NEW**: Implement `notifyParentWorkspaceChange()` and `notifyParentFileChange()` helper functions using `window.postMessage` API (see `research.md` Section 8) in `tools/slintpad/src/parent_notifier.ts`
 - [ ] T038 [P] **NEW**: Call `notifyParentWorkspaceChange()` when workspace is loaded/cleared/file selected; call `notifyParentFileChange()` when file content modified (integrate into WorkspaceManager and WorkspaceTreeWidget)
 - [ ] T039 [P] **NEW**: Add documentation in `tools/slintpad/README.md` for wrapper applications listening to `window.postMessage` events (`slintpad:workspace-changed`, `slintpad:file-changed`)
-- [ ] T040 Add "Open Workspace" menu item in SlintPad menu that triggers `SlintPadCallbackFunction.OpenWorkspace` callback with workspace path from file dialog (or prompt)
+- [X] T040 Add "Open Workspace" menu item in SlintPad menu that triggers `SlintPadCallbackFunction.OpenWorkspace` callback with workspace path from file dialog (or prompt)
 - [ ] T041 Add integration test for workspace switching via menu (Playwright) ensuring workspace changes and parent is notified
 - [ ] T042 Document server packaging options (Electron, Tauri, standalone HTTP server) in `specs/001-workspace-support/quickstart.md` and deployment instructions
 - [ ] T034 [P] Add comprehensive unit tests and increase coverage for `workspace_manager` and server FS utilities

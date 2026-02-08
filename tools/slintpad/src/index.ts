@@ -43,6 +43,8 @@ function setup(lsp: Lsp) {
         (func_type, args) => {
             if (func_type === SlintPadCallbackFunction.OpenDemoUrl) {
                 void editor.set_demo(args as string);
+            } else if (func_type === SlintPadCallbackFunction.OpenWorkspace) {
+                void editor.open_workspace("");
             } else if (func_type === SlintPadCallbackFunction.ShowAbout) {
                 about_dialog();
             } else if (func_type === SlintPadCallbackFunction.CopyPermalink) {

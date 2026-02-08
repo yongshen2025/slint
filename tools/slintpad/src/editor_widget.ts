@@ -854,6 +854,14 @@ export class EditorWidget extends Widget {
      * Follows same pattern as set_demo(): clears editors, loads workspace, updates UI
      */
     public async open_workspace(workspacePath: string): Promise<void> {
+        if (!workspacePath) {
+            const p = window.prompt("Enter workspace folder path:", "/home/yong/dev/slint");
+            if (!p) {
+                return;
+            }
+            workspacePath = p;
+        }
+
         if (!this.#workspaceTreeWidget) {
             // Widgets not attached yet: queue for later
             this.#pendingWorkspacePath = workspacePath;
