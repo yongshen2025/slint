@@ -3,9 +3,7 @@
   "workspaceId": "demo-1770559201363-zebk4em",
   "name": "Demo: iot-dashboard",
   "rootPath": "/home/yong/dev/slint/examples/iot-dashboard",
-  "expandedFolderPaths": [
-    "node-images"
-  ],
-  "lastModified": 1770559401564,
-  "selectedFilePath": "iot-dashboard.slint"
+  "expandedFolderPaths": [],
+  "lastModified": 1770560641673,
+  "selectedFilePath": "main.slint"
 }

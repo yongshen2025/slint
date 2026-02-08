@@ -28,22 +28,38 @@ export async function buildFileTree(rootPath: string, relativePath: string = '')
 
             if (entry.isDirectory()) {
                 const children = await buildFileTree(rootPath, entryRelativePath);
-                nodes.push({
-                    id,
-                    type: 'folder',
-                    name: entry.name,
-                    children,
-                });
+                // Only include folder nodes if they contain supported children
+                if (children.length > 0) {
+                    nodes.push({
+                        id,
+                        type: 'folder',
+                        name: entry.name,
+                        children,
+                    });
+                }
             } else if (entry.isFile()) {
-                const ext = path.extname(entry.name);
-                const contentType = ext === '.slint' ? 'slint' : 'text';
-                nodes.push({
-                    id,
-                    type: 'file',
-                    name: entry.name,
-                    filePath: entryRelativePath,
-                    contentType,
-                });
+                const ext = path.extname(entry.name).toLowerCase();
+                // Only include .slint and common image formats
+                const imageExts = new Set(['.png', '.jpg', '.jpeg', '.svg', '.gif', '.webp', '.bmp']);
+                if (ext === '.slint') {
+                    nodes.push({
+                        id,
+                        type: 'file',
+                        name: entry.name,
+                        filePath: entryRelativePath,
+                        contentType: 'slint',
+                    });
+                } else if (imageExts.has(ext)) {
+                    nodes.push({
+                        id,
+                        type: 'file',
+                        name: entry.name,
+                        filePath: entryRelativePath,
+                        contentType: 'image',
+                    });
+                } else {
+                    // Skip other file types
+                }
             }
         }
     } catch (error) {

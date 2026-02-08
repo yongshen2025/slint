@@ -329,7 +329,8 @@ class EditorPaneWidget extends Widget {
         this.title.label = tabTitleFromURL(
             model_ref.object.textEditorModel?.uri,
         );
-        this.title.closable = false;
+        // Allow user to close tabs (show 'x') per UX request
+        this.title.closable = true;
         this.title.caption = "Slint Code Editor";
     }
 
@@ -380,6 +381,10 @@ export class EditorWidget extends Widget {
     #currentWorkspaceManifest: WorkspaceManifest | null = null;
     #workspaceTreeWidget: WorkspaceTreeWidget | null = null;
     #codeViewWidget: CodeViewWidget | null = null;
+
+    // Pending actions to handle race conditions if widgets are not yet attached
+    #pendingDemoLocation: string | null = null;
+    #pendingWorkspacePath: string | null = null;
 
     constructor(lsp: Lsp) {
         super({});
@@ -624,7 +629,12 @@ export class EditorWidget extends Widget {
             );
 
             // Attempt to open the demo's workspace (ephemeral)
-            void this.open_demo_workspace(location);
+            if (this.#workspaceTreeWidget) {
+                void this.open_demo_workspace(location);
+            } else {
+                this.#pendingDemoLocation = location;
+                console.debug('[EditorWidget] queued demo workspace until widgets attach');
+            }
 
             return resource;
         }
@@ -659,7 +669,7 @@ export class EditorWidget extends Widget {
 
             // If manifest has a selected file, load it (relative to demo root)
             if (manifest.selectedFilePath) {
-                const content = await WorkspaceManager.loadFile(manifest.selectedFilePath);
+                const content = await WorkspaceManager.loadFile(manifest.selectedFilePath, manifest.rootPath);
                 if (content) {
                     const uri = internal_file_uri(`/${manifest.selectedFilePath}`);
                     this.open_file_with_content(uri, content);
@@ -772,6 +782,21 @@ export class EditorWidget extends Widget {
             this.#workspaceTreeWidget.onFolderToggled(async (folderPath: string, expanded: boolean) => {
                 await this.handleFolderToggled(folderPath, expanded);
             });
+
+            // If any pending actions were queued while widgets were not attached, run them now
+            if (this.#pendingDemoLocation) {
+                const loc = this.#pendingDemoLocation;
+                this.#pendingDemoLocation = null;
+                console.debug('[EditorWidget] running pending demo open', loc);
+                void this.open_demo_workspace(loc);
+            }
+
+            if (this.#pendingWorkspacePath) {
+                const p = this.#pendingWorkspacePath;
+                this.#pendingWorkspacePath = null;
+                console.debug('[EditorWidget] running pending workspace open', p);
+                void this.open_workspace(p);
+            }
         }
     }
 
@@ -829,6 +854,13 @@ export class EditorWidget extends Widget {
      * Follows same pattern as set_demo(): clears editors, loads workspace, updates UI
      */
     public async open_workspace(workspacePath: string): Promise<void> {
+        if (!this.#workspaceTreeWidget) {
+            // Widgets not attached yet: queue for later
+            this.#pendingWorkspacePath = workspacePath;
+            console.debug('[EditorWidget] queued open_workspace until widgets attach', workspacePath);
+            return;
+        }
+
         try {
             // Load workspace via server API
             const response = await WorkspaceManager.loadWorkspace(workspacePath);
@@ -846,13 +878,11 @@ export class EditorWidget extends Widget {
             this.clear_editors();
 
             // Phase 4/5: Populate workspace tree widget with fileTree
-            if (this.#workspaceTreeWidget) {
-                this.#workspaceTreeWidget.loadTree(fileTree);
+            this.#workspaceTreeWidget.loadTree(fileTree);
 
-                // Restore expanded folders (Phase 5 T028)
-                if (manifest.expandedFolderPaths && manifest.expandedFolderPaths.length > 0) {
-                    this.#workspaceTreeWidget.setExpandedPaths(manifest.expandedFolderPaths);
-                }
+            // Restore expanded folders (Phase 5 T028)
+            if (manifest.expandedFolderPaths && manifest.expandedFolderPaths.length > 0) {
+                this.#workspaceTreeWidget.setExpandedPaths(manifest.expandedFolderPaths);
             }
 
             // Load selected file if it exists

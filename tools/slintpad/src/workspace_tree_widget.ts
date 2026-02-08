@@ -104,19 +104,24 @@ export class WorkspaceTreeWidget extends Widget {
                 const icon = isExpanded ? '▼' : '▶';
                 html += `
                     <div class="tree-node tree-folder" data-id="${node.id}" data-path="${node.filePath || ''}" style="padding-left: ${indent}px; cursor: pointer; padding: 4px; user-select: none; display: flex; align-items: center; gap: 6px;">
-                        <span class="folder-icon" style="width: 16px;">${icon}</span>
+                        <span class="folder-icon" style="width: 16px; text-align: center;">${icon}</span>
                         <span>📁 ${node.name}</span>
                     </div>
                 `;
 
                 if (isExpanded && node.children) {
-                    html += this.renderNodes(node.children, level + 1);
+                    // Wrap children in a padded container so their indentation is relative to the parent folder
+                    const childWrapperPadding = (level + 1) * 16;
+                    html += `<div class="tree-children" style="padding-left: ${childWrapperPadding}px">${this.renderNodes(node.children, 0)}</div>`;
                 }
             } else {
-                const fileIcon = node.contentType === 'slint' ? '📄' : '📝';
+                // Only show slint and image files (server filters, but double-check here)
+                if (node.contentType !== 'slint' && node.contentType !== 'image') continue;
+                const fileIcon = node.contentType === 'slint' ? '📄' : '🖼️';
+                // Use a consistent left padding for file nodes
                 html += `
-                    <div class="tree-node tree-file" data-id="${node.id}" data-path="${node.filePath}" style="padding-left: ${indent + 16}px; cursor: pointer; padding: 4px; user-select: none; display: flex; align-items: center; gap: 6px;">
-                        <span style="width: 16px;">${fileIcon}</span>
+                    <div class="tree-node tree-file" data-id="${node.id}" data-path="${node.filePath}" style="padding-left: ${indent + 12}px; cursor: pointer; padding: 4px; user-select: none; display: flex; align-items: center; gap: 6px;">
+                        <span style="width: 16px; text-align: center;">${fileIcon}</span>
                         <span>${node.name}</span>
                     </div>
                 `;
