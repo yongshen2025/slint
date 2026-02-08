@@ -86,6 +86,14 @@ function setup(lsp: Lsp) {
         main.update();
     };
 
+    window.addEventListener('message', (event) => {
+        const { type, path } = event.data;
+        if (type === 'OPEN_WORKSPACE' && path) {
+            console.log('[SlintPad] Received OPEN_WORKSPACE message for:', path);
+            void editor.open_workspace(path);
+        }
+    });
+
     document.addEventListener("keydown", (event: KeyboardEvent) => {
         commands.processKeydownEvent(event);
     });
