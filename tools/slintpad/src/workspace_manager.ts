@@ -226,4 +226,31 @@ export class WorkspaceManager {
             return false;
         }
     }
+
+    /**
+     * List filesystem content for folder picking
+     * Calls GET /api/fs/list?path=<path>
+     */
+    static async listFileSystem(path?: string): Promise<{
+        currentPath: string;
+        parentPath: string;
+        items: { name: string; type: 'folder' | 'file' }[];
+    } | null> {
+        try {
+            const url = path 
+                ? `${API_BASE}/api/fs/list?path=${encodeURIComponent(path)}`
+                : `${API_BASE}/api/fs/list`;
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                console.error(`Failed to list filesystem: ${response.status} ${response.statusText}`);
+                return null;
+            }
+
+            return await response.json();
+        } catch (error) {
+            console.error('Error listing filesystem:', error);
+            return null;
+        }
+    }
 }

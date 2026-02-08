@@ -9,6 +9,7 @@ import { slint_language } from "./highlighting";
 import type { Lsp } from "./lsp";
 import * as github from "./github";
 import { WorkspaceManager } from "./workspace_manager";
+import { open_folder_picker_dialog } from "./folder_picker_dialog";
 import { WorkspaceTreeWidget } from "./workspace_tree_widget";
 import { CodeViewWidget } from "./code_view_widget";
 import type { WorkspaceManifest, WorkspaceNode } from "./types";
@@ -855,11 +856,10 @@ export class EditorWidget extends Widget {
      */
     public async open_workspace(workspacePath: string): Promise<void> {
         if (!workspacePath) {
-            const p = window.prompt("Enter workspace folder path:", "/home/yong/dev/slint");
-            if (!p) {
-                return;
-            }
-            workspacePath = p;
+            void open_folder_picker_dialog((p) => {
+                void this.open_workspace(p);
+            });
+            return;
         }
 
         if (!this.#workspaceTreeWidget) {

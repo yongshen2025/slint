@@ -189,6 +189,50 @@ export function registerWorkspaceRoutes(app: Express): void {
         }
     });
 
+    // NEW: GET /api/fs/list?path=<absolutePath>
+    // For folder picking before a workspace is opened.
+    app.get('/api/fs/list', async (req: Request, res: Response) => {
+        try {
+            let targetPath = (req.query.path as string) || process.cwd();
+
+            // Ensure we use absolute path
+            if (!path.isAbsolute(targetPath)) {
+                targetPath = path.resolve(process.cwd(), targetPath);
+            }
+
+            // Security: limit browsing to subdirectories of home or dev directory if needed
+            // For now, allow browsing since it's a local tool, but block basic traversal attacks
+            if (targetPath.includes('..')) {
+                return res.status(400).json({ error: 'Invalid path' });
+            }
+
+            const entries = await fs.readdir(targetPath, { withFileTypes: true });
+            const items = entries.map(entry => ({
+                name: entry.name,
+                type: entry.isDirectory() ? 'folder' : 'file',
+            }));
+
+            res.json({
+                currentPath: targetPath,
+                parentPath: path.dirname(targetPath),
+                items: items.sort((a, b) => {
+                    // Folders first, then alphabetical
+                    if (a.type !== b.type) return a.type === 'folder' ? -1 : 1;
+                    return a.name.localeCompare(b.name);
+                })
+            });
+        } catch (error: any) {
+            if (error.code === 'ENOENT') {
+                res.status(404).json({ error: 'Path not found' });
+            } else if (error.code === 'EACCES') {
+                res.status(403).json({ error: 'Permission denied' });
+            } else {
+                console.error('Error listing filesystem:', error);
+                res.status(500).json({ error: 'Internal server error' });
+            }
+        }
+    });
+
     // T012: PUT /api/workspace/manifest
     app.put('/api/workspace/manifest', async (req: Request, res: Response) => {
         try {

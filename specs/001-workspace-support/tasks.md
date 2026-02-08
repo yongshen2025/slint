@@ -114,7 +114,7 @@ description: "Task list for Workspace support in SlintPad"
 - [ ] T037 [P] **NEW**: Implement `notifyParentWorkspaceChange()` and `notifyParentFileChange()` helper functions using `window.postMessage` API (see `research.md` Section 8) in `tools/slintpad/src/parent_notifier.ts`
 - [ ] T038 [P] **NEW**: Call `notifyParentWorkspaceChange()` when workspace is loaded/cleared/file selected; call `notifyParentFileChange()` when file content modified (integrate into WorkspaceManager and WorkspaceTreeWidget)
 - [ ] T039 [P] **NEW**: Add documentation in `tools/slintpad/README.md` for wrapper applications listening to `window.postMessage` events (`slintpad:workspace-changed`, `slintpad:file-changed`)
-- [X] T040 Add "Open Workspace" menu item in SlintPad menu that triggers `SlintPadCallbackFunction.OpenWorkspace` callback with workspace path from file dialog (or prompt)
+- [X] T040 Add "Open Workspace" menu item in SlintPad menu that triggers `SlintPadCallbackFunction.OpenWorkspace` callback with workspace path from folder picker dialog
 - [ ] T041 Add integration test for workspace switching via menu (Playwright) ensuring workspace changes and parent is notified
 - [ ] T042 Document server packaging options (Electron, Tauri, standalone HTTP server) in `specs/001-workspace-support/quickstart.md` and deployment instructions
 - [ ] T034 [P] Add comprehensive unit tests and increase coverage for `workspace_manager` and server FS utilities

@@ -89,3 +89,24 @@
 .workspace-tree-container::-webkit-scrollbar-thumb:hover {
     background: var(--vscode-scrollbarSlider-activeBackground, rgba(191, 191, 191, 0.8));
 }
+
+/* Folder Picker Dialog */
+.folder-picker-container {
+    padding: 10px;
+    background: #fff;
+    color: #333;
+}
+
+.folder-picker-container .path-bar {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.folder-picker-container .list-container {
+    background: #fff;
+}
+
+.folder-picker-container i {
+    width: 20px;
+    text-align: center;
+}
