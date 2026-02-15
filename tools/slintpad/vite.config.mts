@@ -9,6 +9,7 @@ import { resolve } from "node:path";
 export default defineConfig(() => {
     const base_config: UserConfig = {
         server: {
+            port: 3000,
             fs: {
                 // Allow serving files from the project root
                 allow: ["../../"],

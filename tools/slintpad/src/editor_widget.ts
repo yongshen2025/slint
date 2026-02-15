@@ -388,6 +388,11 @@ export class EditorWidget extends Widget {
     #pendingDemoLocation: string | null = null;
     #pendingWorkspacePath: string | null = null;
 
+    // External file-change polling (mtime-based)
+    #fileMtimes: Map<string, number> = new Map(); // relativePath → mtimeMs
+    #fileWatchInterval: ReturnType<typeof setInterval> | null = null;
+    static readonly FILE_WATCH_POLL_MS = 1000;
+
     constructor(lsp: Lsp) {
         super({});
 
@@ -468,6 +473,8 @@ export class EditorWidget extends Widget {
     private clear_editors() {
         this.#edit_era += 1;
         this.#url_mapper = null;
+        this.stopFileWatching();
+        this.#fileMtimes.clear();
 
         if (this.#tab_panel !== null) {
             this.#tab_panel.dispose();
@@ -678,6 +685,8 @@ export class EditorWidget extends Widget {
             if (manifest.selectedFilePath) {
                 const content = await WorkspaceManager.loadFile(manifest.selectedFilePath, manifest.rootPath);
                 if (content) {
+                    this.trackFileMtime(manifest.selectedFilePath);
+
                     const uri = internal_file_uri(`/${manifest.selectedFilePath}`);
                     this.open_file_with_content(uri, content);
 
@@ -686,6 +695,9 @@ export class EditorWidget extends Widget {
                     }
                 }
             }
+
+            // Start polling for external file changes
+            this.startFileWatching();
 
             console.log('Demo workspace loaded:', manifest.name, `(${fileTree.length} items)`);
         } catch (error) {
@@ -823,6 +835,9 @@ export class EditorWidget extends Widget {
                 return;
             }
 
+            // Track mtime for external-change polling
+            this.trackFileMtime(filePath);
+
             const uri = internal_file_uri(`/${filePath}`);
             this.open_file_with_content(uri, content);
 
@@ -903,6 +918,8 @@ export class EditorWidget extends Widget {
             if (manifest.selectedFilePath) {
                 const content = await WorkspaceManager.loadFile(manifest.selectedFilePath);
                 if (content) {
+                    this.trackFileMtime(manifest.selectedFilePath);
+
                     const uri = internal_file_uri(`/${manifest.selectedFilePath}`);
                     this.open_file_with_content(uri, content);
 
@@ -913,9 +930,100 @@ export class EditorWidget extends Widget {
                 }
             }
 
+            // Start polling for external file changes
+            this.startFileWatching();
+
             console.log('Workspace loaded:', manifest.name, `(${fileTree.length} items)`);
         } catch (error) {
             console.error('Error opening workspace:', error);
+        }
+    }
+
+    // ── External file-change detection ────────────────────────────
+
+    /**
+     * Register a workspace file for external-change polling.
+     * Called whenever a file is loaded from the server.
+     */
+    private trackFileMtime(relativePath: string, mtimeMs?: number) {
+        // Use provided mtime or current time as baseline
+        const mtime = mtimeMs ?? Date.now();
+        this.#fileMtimes.set(relativePath, mtime);
+        console.log('[FileWatch] Tracking file:', relativePath, 'with mtime:', mtime);
+    }
+
+    /**
+     * Start polling for external file changes in the current workspace.
+     */
+    private startFileWatching() {
+        this.stopFileWatching();
+        console.log('[FileWatch] Starting file watching, tracking', this.#fileMtimes.size, 'files');
+        this.#fileWatchInterval = setInterval(
+            () => void this.pollFileChanges(),
+            EditorWidget.FILE_WATCH_POLL_MS,
+        );
+    }
+
+    /**
+     * Stop polling for external file changes.
+     */
+    private stopFileWatching() {
+        if (this.#fileWatchInterval !== null) {
+            console.log('[FileWatch] Stopping file watching');
+            clearInterval(this.#fileWatchInterval);
+            this.#fileWatchInterval = null;
+        }
+    }
+
+    /**
+     * One poll cycle: ask server which tracked files have changed,
+     * then update their Monaco models (which triggers didChange → LSP → preview).
+     */
+    private async pollFileChanges() {
+        if (this.#fileMtimes.size === 0) return;
+
+        const files: Record<string, number> = {};
+        for (const [rel, mtime] of this.#fileMtimes) {
+            files[rel] = mtime;
+        }
+
+        console.log('[FileWatch] Polling', Object.keys(files).length, 'files:', Object.keys(files));
+
+        const root = this.#currentWorkspaceManifest?.rootPath;
+        console.log('[FileWatch] Workspace root:', root);
+        
+        const changed = await WorkspaceManager.checkFileChanges(files, root);
+        if (!changed) {
+            console.log('[FileWatch] No response from server');
+            return;
+        }
+
+        const changedFiles = Object.keys(changed);
+        if (changedFiles.length > 0) {
+            console.log('[FileWatch] Detected', changedFiles.length, 'changed files:', changedFiles);
+        } else {
+            console.debug('[FileWatch] No changes detected');
+        }
+
+        for (const [relativePath, info] of Object.entries(changed)) {
+            // Update stored mtime so we don't re-fetch next cycle
+            this.#fileMtimes.set(relativePath, info.mtimeMs);
+            console.log('[FileWatch] Updated mtime for', relativePath, 'to', info.mtimeMs);
+
+            // Find the matching Monaco model and update it
+            const uri = internal_file_uri(`/${relativePath}`);
+            const model = monaco.editor.getModel(uri);
+            if (model) {
+                const currentContent = model.getValue();
+                if (currentContent !== info.content) {
+                    console.log('[FileWatch] Updating Monaco model for', relativePath, '(', currentContent.length, '→', info.content.length, 'chars)');
+                    model.setValue(info.content);
+                } else {
+                    console.log('[FileWatch] Content unchanged for', relativePath, '(server said it changed but content is identical)');
+                }
+            } else {
+                console.warn('[FileWatch] No Monaco model found for', uri.toString());
+            }
         }
     }
 

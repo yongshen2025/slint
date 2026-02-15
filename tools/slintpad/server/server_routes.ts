@@ -58,6 +58,10 @@ export function registerWorkspaceRoutes(app: Express): void {
                     expandedFolderPaths: [],
                     lastModified: Date.now(),
                 };
+            } else {
+                // Always override rootPath with the actual path being opened,
+                // in case the saved manifest has a stale/different rootPath
+                manifest.rootPath = workspacePath;
             }
 
             // Build file tree
@@ -317,6 +321,59 @@ export function registerWorkspaceRoutes(app: Express): void {
             res.json(response);
         } catch (error) {
             console.error('Error opening demo workspace:', error);
+            res.status(500).json({ error: 'Internal server error' });
+        }
+    });
+
+    // File watch polling endpoint: POST /api/workspace/watch
+    // Accepts { files: { [relativePath]: mtimeMs } } and returns which files changed
+    app.post('/api/workspace/watch', async (req: Request, res: Response) => {
+        try {
+            const rootOverride = req.query.root as string | undefined;
+            const workspaceRoot = rootOverride || lastWorkspacePath;
+
+            if (!workspaceRoot) {
+                return res.status(400).json({ error: 'No workspace opened' });
+            }
+
+            const files: Record<string, number> = req.body?.files;
+            if (!files || typeof files !== 'object') {
+                return res.status(400).json({ error: 'Missing files object' });
+            }
+
+            console.log('[Watch] Checking', Object.keys(files).length, 'files in workspace:', workspaceRoot);
+
+            const changed: Record<string, { mtimeMs: number; content: string }> = {};
+
+            await Promise.all(
+                Object.entries(files).map(async ([relativePath, lastMtimeMs]) => {
+                    try {
+                        const fullPath = path.join(workspaceRoot, relativePath);
+                        // Security: ensure path is within workspace
+                        if (!fullPath.startsWith(workspaceRoot)) {
+                            console.warn('[Watch] Skipping file outside workspace:', relativePath);
+                            return;
+                        }
+
+                        const stat = await fs.stat(fullPath);
+                        if (stat.mtimeMs > lastMtimeMs) {
+                            console.log('[Watch] File changed:', relativePath, 'old mtime:', lastMtimeMs, 'new mtime:', stat.mtimeMs);
+                            const content = await fs.readFile(fullPath, 'utf-8');
+                            changed[relativePath] = { mtimeMs: stat.mtimeMs, content };
+                        }
+                    } catch (err) {
+                        console.warn('[Watch] Error checking file', relativePath, ':', err);
+                    }
+                }),
+            );
+
+            if (Object.keys(changed).length > 0) {
+                console.log('[Watch] Returning', Object.keys(changed).length, 'changed files');
+            }
+
+            res.json({ changed });
+        } catch (error) {
+            console.error('Error checking file changes:', error);
             res.status(500).json({ error: 'Internal server error' });
         }
     });

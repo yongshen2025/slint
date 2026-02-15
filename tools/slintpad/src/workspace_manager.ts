@@ -253,4 +253,38 @@ export class WorkspaceManager {
             return null;
         }
     }
+
+    /**
+     * Check files for external modifications via mtime comparison.
+     * Calls POST /api/workspace/watch
+     * @param files Map of relativePath → last known mtimeMs
+     * @param rootOverride Optional workspace root override (for demo workspaces)
+     * @returns Map of changed relativePaths → { mtimeMs, content }
+     */
+    static async checkFileChanges(
+        files: Record<string, number>,
+        rootOverride?: string,
+    ): Promise<Record<string, { mtimeMs: number; content: string }> | null> {
+        try {
+            let url = `${API_BASE}/api/workspace/watch`;
+            if (rootOverride) {
+                url += `?root=${encodeURIComponent(rootOverride)}`;
+            }
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ files }),
+            });
+
+            if (!response.ok) {
+                return null;
+            }
+
+            const data = await response.json();
+            return data.changed ?? null;
+        } catch {
+            return null;
+        }
+    }
 }
