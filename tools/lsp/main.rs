@@ -117,6 +117,18 @@ struct LivePreview {
     /// toggle fullscreen mode
     #[arg(long)]
     fullscreen: bool,
+    /// Initial X position of the preview window in physical pixels
+    #[arg(long)]
+    window_x: Option<i32>,
+    /// Initial Y position of the preview window in physical pixels
+    #[arg(long)]
+    window_y: Option<i32>,
+    /// Initial width of the preview window in physical pixels
+    #[arg(long)]
+    window_width: Option<u32>,
+    /// Initial height of the preview window in physical pixels
+    #[arg(long)]
+    window_height: Option<u32>,
 }
 enum OutgoingRequest {
     Start,

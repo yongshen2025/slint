@@ -65,6 +65,14 @@ pub fn run(config: &crate::LivePreview) -> std::result::Result<(), slint::Platfo
         )])
         .unwrap();
     ui.window().set_fullscreen(config.fullscreen);
+    // Position and size the window according to CLI args (before event loop starts,
+    // so the window manager sees the hints before the window is shown)
+    if let (Some(x), Some(y)) = (config.window_x, config.window_y) {
+        ui.window().set_position(slint::PhysicalPosition::new(x, y));
+    }
+    if let (Some(w), Some(h)) = (config.window_width, config.window_height) {
+        ui.window().set_size(slint::PhysicalSize::new(w, h));
+    }
 
     to_lsp.send(&common::PreviewToLspMessage::RequestState { unused: true }).unwrap();
 
@@ -1183,7 +1191,7 @@ fn config_changed(config: PreviewConfig) {
         set_show_preview_ui(!hide_ui);
     }
 
-    set_current_style(config.style);
+    set_current_style(config.style.clone());
 
     if let Some(current) = current {
         load_preview(current, LoadBehavior::Reload);
