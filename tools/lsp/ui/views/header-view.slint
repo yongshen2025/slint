@@ -33,12 +33,14 @@ export component HeaderView {
                 Button {
                     icon: Icons.sync;
                     colorize-icon: true;
+                    visible: false;
                     clicked => {
                         Api.reload-preview();
                     }
                 }
 
                 label := Text {
+                    visible: false;
                     horizontal-alignment: left;
                     vertical-alignment: center;
                     color: ConsoleStyles.text-color;
@@ -114,7 +116,7 @@ export component HeaderView {
                 BodyText {
                     horizontal-stretch: 0;
 
-                    visible: Api.uses-widgets;
+                    visible: false;
                     horizontal-alignment: right;
                     text: @tr("Style");
                 }
@@ -122,7 +124,7 @@ export component HeaderView {
                 style-combobox := ComboBox {
                     horizontal-stretch: 0;
 
-                    visible: Api.uses-widgets;
+                    visible: false;
 
                     selected => {
                         root.style-selected();
